@@ -1,0 +1,29 @@
+schema_version: "0.1.0"
+update:
+  strategy: upstream-pr
+  upstream_check: gh api repos/uxiaohan/HanAnalytics/commits/main --jq .sha（與 UPSTREAM.md 鎖定值比對）
+  preview_before_promote: true
+backup:
+  targets: [none]
+  method: 分析事件存 Analytics Engine（90 天滾動保留），無傳統備份標的
+restore:
+  method: 無狀態服務——程式碼 git revert 後重新部署即回復；AE 歷史資料不可回填
+  d1_time_travel_note: 不適用（本專案不用 D1）
+uninstall:
+  steps:
+    - npx wrangler pages project delete hananalytics（移除 Pages 專案，secrets 隨之移除）
+    - AE dataset 無刪除 API，資料 90 天自動過期（不計入資源歸零 diff）
+    - 刪除自己帳號下的 repo 副本
+  data_export_first: false
+quota_watchdog:
+  watch:
+    - resource: analytics_engine_writes
+      free_limit: 100,000 data points/day（每次頁面造訪寫一點）
+      check_method: dashboard → Storage & Databases → Analytics Engine
+      alert_threshold: "80%"
+    - resource: analytics_engine_reads
+      free_limit: 10,000 read queries/day（儀表板每次載入觸發多個查詢類型）
+      check_method: 同上
+    - resource: pages_functions_requests
+      free_limit: 100,000 requests/day（/send 每訪一擊＋儀表板 /api 查詢）
+      check_method: dashboard → Workers & Pages → hananalytics → metrics

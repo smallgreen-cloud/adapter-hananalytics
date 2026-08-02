@@ -1,0 +1,43 @@
+# HanAnalytics 適配契約（Path C）。上游程式碼不在本 repo——組裝流程見 AGENTS.md。
+schema_version: "0.2.0"
+profile: small-app
+summary:
+  purpose: 自己帳號裡的輕量網站流量分析（Vue 儀表板＋Pages Functions），訪客事件存自己的 Analytics Engine
+  audience: 個人網站與小型專案
+  users_estimate: 1-10
+upstream:
+  repo: uxiaohan/HanAnalytics
+  commit: 531c3edfce19a3ab31e5571ddf02b1ef6f2bef78
+  license: MIT
+login_method: token
+data:
+  types: [web_analytics_events]
+  stored_in: [analytics_engine]
+  notes: 訪客事件（站點、路徑、UA、國別）寫入 Analytics Engine dataset「AnalyticsDataset」（90 天保留）。儀表板密碼（CLOUDFLARE_WEBSITE_PWD）選配——不設則儀表板任何人可查
+secrets:
+  - name: CLOUDFLARE_ACCOUNT_ID
+    purpose: 儀表板查詢自己帳號的 Analytics Engine SQL API 用帳號 id（必要——不設則儀表板回設定提示）
+    required: true
+    how_to_obtain: Cloudflare dashboard 首頁右側 Account ID
+    free_tier: true
+  - name: CLOUDFLARE_API_TOKEN
+    purpose: 同上，AE 讀取查詢 token（Account Analytics Read 權限）
+    required: true
+    how_to_obtain: dashboard → My Profile → API Tokens → Create Token（Account Analytics Read）
+    free_tier: true
+  - name: CLOUDFLARE_WEBSITE_PWD
+    purpose: 選配——儀表板密碼保護（不設則儀表板公開可查）
+    required: false
+    how_to_obtain: 自訂密碼字串
+    free_tier: true
+  - name: CLOUDFLARE_WEBSITE_WHITELIST
+    purpose: 選配——限制可回報／可查詢的站點白名單（格式 host,siteID 以 | 分隔；不設則任何站點可回報）
+    required: false
+    how_to_obtain: 自行編寫（例 example.com,mysite）
+    free_tier: true
+external_services:
+  - domain: api.cloudflare.com
+    kind: fixed
+    purpose: 儀表板查詢自己帳號的 Analytics Engine SQL API
+    data_sent: 統計 SQL 查詢與自己帳號的 API token；不含訪客個資之外流
+alt_deployment: []

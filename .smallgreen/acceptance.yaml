@@ -1,0 +1,20 @@
+schema_version: "0.1.0"
+health:
+  path: /
+  expect_status: 200
+smoke:
+  - name: 儀表板載入
+    steps:
+      - action: http_request
+        params: { method: GET, path: / }
+    expect: { status: 200 }
+    idempotency: true
+user_acceptance:
+  - task: POST /send 帶 JSON（host/path/website/visitor/visit 欄位，格式見上游 functions/send.js）送出至少 3 筆事件
+    success_looks_like: 回應 success true
+  - task: 等待 AE ingestion（Counterscale 同引擎實測約 2-2.5 分鐘）後 POST /api 帶 {"time":"today","siteID":"<website 值>","type":"visit"}（設密碼時多帶 session）
+    success_looks_like: 回應 data.views ≥ 送出筆數
+  - task: 設 CLOUDFLARE_WEBSITE_PWD 時以錯誤 session 打 /api
+    success_looks_like: 401 密碼校驗失敗＝密碼保護生效
+uninstall_check:
+  resource_zero_diff: true
