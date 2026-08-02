@@ -15,6 +15,6 @@ user_acceptance:
   - task: 等待 AE ingestion（Counterscale 同引擎實測約 2-2.5 分鐘）後 POST /api 帶 {"time":"today","siteID":"<website 值>","type":"visit"}（設密碼時多帶 session）
     success_looks_like: 回應 data.views ≥ 送出筆數
   - task: 設 CLOUDFLARE_WEBSITE_PWD 時以錯誤 session 打 /api
-    success_looks_like: 401 密碼校驗失敗＝密碼保護生效
+    success_looks_like: 回應 body 含 code 401「密码校验失败」＝密碼保護生效（注意 HTTP 狀態碼是 200——上游 Response.json 未設 status，401 在 JSON body，C run 1 實測）
 uninstall_check:
   resource_zero_diff: true

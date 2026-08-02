@@ -28,10 +28,12 @@ pnpm install
 ### 3. 建置＋部署（確認 2）
 
 ```bash
-pnpm run build          # 產出 dist/（含 vue-tsc type-check）
+pnpm run build-only     # 純 vite build 產出 dist/。不要跑 pnpm run build——上游刻意無 lockfile，vue/vue-tsc 版本漂移會讓 type-check 掛掉（TS2589/TS2742，C run 1 三輪實測不收斂）；type-check 是 dev gate 不影響產物
 npx wrangler pages project create hananalytics --production-branch main
-npx wrangler pages deploy dist --project-name hananalytics
+npx wrangler pages deploy dist --project-name hananalytics --branch main --commit-dirty=true
 ```
+
+deploy 必帶 `--branch main`：鎖定 commit 的 checkout 是 detached HEAD，wrangler 會推斷 branch=head 落成 preview、production URL 404（Pages 類 adapter 通用雷，C run 實測 100% 觸發）。`--commit-dirty=true` 因 patch 使 working tree dirty。
 
 Pages 專案名必須與 wrangler.toml `name` 一致（hananalytics）——名稱不一致是 8000007 錯誤的已知來源。
 
